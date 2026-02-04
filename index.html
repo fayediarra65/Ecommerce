@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Road to 1M FCFA - E-commerce Tracker</title>
+    <title>Road to 1M FCFA - E-commerce Tracker Pro</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -56,6 +56,20 @@
             font-size: 0.95em;
         }
         
+        /* Indicateur de rentabilité */
+        .stat-card.profitable {
+            border-left-color: #90C890;
+        }
+        .stat-card.profitable .number {
+            color: #2d7a2d;
+        }
+        .stat-card.unprofitable {
+            border-left-color: #D98880;
+        }
+        .stat-card.unprofitable .number {
+            color: #c74040;
+        }
+        
         .tabs {
             display: flex;
             gap: 10px;
@@ -98,6 +112,26 @@
             gap: 10px;
         }
         
+        /* Sections de formulaire avec titres */
+        .form-section {
+            border: 2px solid #E8D5C4;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #FEFBF8;
+        }
+        .form-section-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #6B4532;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #E8D5C4;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
         .form-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -123,6 +157,14 @@
             border-color: #C9A58C;
         }
         .form-textarea { min-height: 80px; resize: vertical; }
+        
+        /* Champs calculés automatiquement */
+        .form-input[readonly] {
+            background: #F0E8DC;
+            cursor: not-allowed;
+            font-weight: bold;
+            color: #8B5A45;
+        }
         
         .btn-primary {
             background: linear-gradient(135deg, #C9A58C 0%, #B8967E 100%);
@@ -157,6 +199,17 @@
             opacity: 0.7;
             border-left-color: #90C890;
         }
+        
+        /* Vente rentable / non rentable */
+        .task-item.profitable {
+            border-left-color: #90C890;
+            background: linear-gradient(135deg, #f0fff0 0%, #FFF8F3 100%);
+        }
+        .task-item.unprofitable {
+            border-left-color: #D98880;
+            background: linear-gradient(135deg, #fff0f0 0%, #FFF8F3 100%);
+        }
+        
         .task-header {
             display: flex;
             justify-content: space-between;
@@ -186,6 +239,8 @@
         .badge-marketing { background: #D5E8C4; color: #556645; }
         .badge-vente { background: #E8D5C4; color: #6B5545; }
         .badge-finance { background: #C9A58C; color: white; }
+        .badge-profitable { background: #90C890; color: white; }
+        .badge-unprofitable { background: #D98880; color: white; }
         
         .task-meta {
             display: flex;
@@ -199,6 +254,41 @@
             display: flex;
             align-items: center;
             gap: 5px;
+        }
+        
+        /* Résumé de vente dans la liste */
+        .sale-summary {
+            background: #FEFBF8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 12px;
+            border: 1px solid #E8D5C4;
+        }
+        .sale-summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        .sale-summary-row:last-child {
+            margin-bottom: 0;
+            padding-top: 8px;
+            border-top: 2px solid #E8D5C4;
+            font-weight: bold;
+            font-size: 1.05em;
+        }
+        .sale-summary-label {
+            color: #8B5A45;
+        }
+        .sale-summary-value {
+            font-weight: 600;
+            color: #6B4532;
+        }
+        .sale-summary-value.positive {
+            color: #2d7a2d;
+        }
+        .sale-summary-value.negative {
+            color: #c74040;
         }
         
         .task-actions {
@@ -350,6 +440,21 @@
             color: white;
         }
         
+        /* Info tooltip */
+        .info-icon {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            background: #C9A58C;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 16px;
+            font-size: 11px;
+            cursor: help;
+            margin-left: 5px;
+        }
+        
         @media (max-width: 768px) {
             .form-grid { grid-template-columns: 1fr; }
             .chart-row { grid-template-columns: 1fr; }
@@ -360,7 +465,7 @@
     <div class="container">
         <div class="header">
             <h1>💰 Road to 1,000,000 FCFA</h1>
-            <p class="subtitle">Mon parcours vers le succès en E-commerce</p>
+            <p class="subtitle">Mon parcours vers le succès en E-commerce - Édition Rentabilité</p>
         </div>
 
         <div class="stats-row">
@@ -380,12 +485,20 @@
                 <div class="number" id="victoires">0</div>
                 <div class="label">🏆 Victoires</div>
             </div>
+            <div class="stat-card">
+                <div class="number" id="depensesTotal">0 FCFA</div>
+                <div class="label">💸 Dépenses Totales</div>
+            </div>
+            <div class="stat-card" id="beneficeCard">
+                <div class="number" id="beneficeTotal">0 FCFA</div>
+                <div class="label">📊 Bénéfice Net</div>
+            </div>
         </div>
 
         <div class="tabs">
             <button class="tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
             <button class="tab" onclick="switchTab('tasks')">📝 Tâches Formation</button>
-            <button class="tab" onclick="switchTab('sales')">💰 Ventes & Revenus</button>
+            <button class="tab" onclick="switchTab('sales')">💰 Ventes & Rentabilité</button>
             <button class="tab" onclick="switchTab('timeline')">📅 Journal de Bord</button>
             <button class="tab" onclick="switchTab('stats')">📈 Statistiques</button>
         </div>
@@ -467,38 +580,165 @@
             <div class="task-list" id="tasksList"></div>
         </div>
 
-        <!-- VENTES & REVENUS -->
+        <!-- VENTES & REVENUS - VERSION RENTABILITÉ -->
         <div id="sales" class="tab-content">
             <div class="section-box">
-                <div class="section-title">💰 Enregistrer une vente</div>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Montant (FCFA) *</label>
-                        <input type="number" id="saleAmount" class="form-input" placeholder="Ex: 50000">
-                    </div>
-                    <div class="form-group">
-                        <label>Produit vendu</label>
-                        <input type="text" id="saleProduct" class="form-input" placeholder="Ex: T-shirt custom">
-                    </div>
-                    <div class="form-group">
-                        <label>Date de vente</label>
-                        <input type="date" id="saleDate" class="form-input">
-                    </div>
-                    <div class="form-group">
-                        <label>Plateforme</label>
-                        <select id="salePlatform" class="form-select">
-                            <option value="shopify">Shopify</option>
-                            <option value="instagram">Instagram</option>
-                            <option value="facebook">Facebook</option>
-                            <option value="whatsapp">WhatsApp</option>
-                            <option value="autre">Autre</option>
-                        </select>
+                <div class="section-title">💰 Enregistrer une commande / vente</div>
+                
+                <!-- SECTION 1: INFORMATIONS PRODUIT -->
+                <div class="form-section">
+                    <div class="form-section-title">📦 Informations Produit</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nom du produit *</label>
+                            <input type="text" id="saleProduct" class="form-input" placeholder="Ex: T-shirt premium">
+                        </div>
+                        <div class="form-group">
+                            <label>Date de commande</label>
+                            <input type="date" id="saleDate" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Quantité *</label>
+                            <input type="number" id="saleQuantity" class="form-input" placeholder="Ex: 5" min="1" oninput="calculateSaleTotals()">
+                        </div>
+                        <div class="form-group">
+                            <label>Prix unitaire de vente (FCFA) *</label>
+                            <input type="number" id="salePriceUnit" class="form-input" placeholder="Ex: 15000" min="0" oninput="calculateSaleTotals()">
+                        </div>
+                        <div class="form-group">
+                            <label>Prix total de vente (FCFA)</label>
+                            <input type="number" id="salePriceTotal" class="form-input" readonly placeholder="Auto-calculé">
+                        </div>
+                        <div class="form-group">
+                            <label>Poids unitaire (kg)</label>
+                            <input type="number" id="saleWeightUnit" class="form-input" placeholder="Ex: 0.3" step="0.01" min="0" oninput="calculateSaleTotals()">
+                        </div>
+                        <div class="form-group">
+                            <label>Poids total (kg)</label>
+                            <input type="number" id="saleWeightTotal" class="form-input" readonly placeholder="Auto-calculé">
+                        </div>
+                        <div class="form-group">
+                            <label>Plateforme de vente</label>
+                            <select id="salePlatform" class="form-select">
+                                <option value="shopify">Shopify</option>
+                                <option value="instagram">Instagram</option>
+                                <option value="facebook">Facebook</option>
+                                <option value="whatsapp">WhatsApp</option>
+                                <option value="autre">Autre</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
+
+                <!-- SECTION 2: COÛTS DÉTAILLÉS -->
+                <div class="form-section">
+                    <div class="form-section-title">💸 Coûts et Dépenses</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Montant payé au fournisseur (FCFA)</label>
+                            <input type="number" id="saleCostSupplier" class="form-input" placeholder="Ex: 25000" min="0" oninput="calculateSaleTotals()">
+                        </div>
+                        <div class="form-group">
+                            <label>Type de fret</label>
+                            <select id="saleFreightType" class="form-select">
+                                <option value="normal">Fret normal</option>
+                                <option value="express">Fret express 3j</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Prix du fret par produit (FCFA)</label>
+                            <input type="number" id="saleFreightPriceUnit" class="form-input" placeholder="Ex: 500" min="0" oninput="calculateSaleTotals()">
+                        </div>
+                        <div class="form-group">
+                            <label>Coût fret total (FCFA)</label>
+                            <input type="number" id="saleCostFreight" class="form-input" readonly placeholder="Auto-calculé">
+                        </div>
+                        <div class="form-group">
+                            <label>Frais transitaire (FCFA)</label>
+                            <input type="number" id="saleCostTransit" class="form-input" placeholder="Ex: 2000" min="0" oninput="calculateSaleTotals()">
+                        </div>
+                        <div class="form-group">
+                            <label>Transport local (FCFA)</label>
+                            <input type="number" id="saleCostTransport" class="form-input" placeholder="Ex: 1500" min="0" oninput="calculateSaleTotals()">
+                        </div>
+                        <div class="form-group">
+                            <label>Sachet / Emballage (FCFA)</label>
+                            <input type="number" id="saleCostPackaging" class="form-input" placeholder="Ex: 500" min="0" oninput="calculateSaleTotals()">
+                        </div>
+                        <div class="form-group">
+                            <label>Dépenses publicitaires totales (FCFA)</label>
+                            <input type="number" id="saleCostAdsTotal" class="form-input" placeholder="Ex: 10000" min="0" oninput="calculateSaleTotals()">
+                        </div>
+                        <div class="form-group">
+                            <label>Dépense pub par produit (FCFA)</label>
+                            <input type="number" id="saleCostAdsPerUnit" class="form-input" readonly placeholder="Auto-calculé">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: LIVRAISON -->
+                <div class="form-section">
+                    <div class="form-section-title">🚚 Livraison</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Type de livraison</label>
+                            <select id="saleDeliveryType" class="form-select" onchange="toggleDeliveryPrice()">
+                                <option value="gratuite">Livraison offerte</option>
+                                <option value="payante">Livraison payante</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="deliveryPriceGroup" style="display: none;">
+                            <label>Montant livraison (FCFA)</label>
+                            <input type="number" id="saleDeliveryPrice" class="form-input" placeholder="Ex: 2000" min="0" oninput="calculateSaleTotals()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: BÉNÉFICE ET TOTAUX -->
+                <div class="form-section">
+                    <div class="form-section-title">📊 Calculs et Bénéfices</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Montant total dépensé (FCFA)</label>
+                            <input type="number" id="saleTotalCost" class="form-input" readonly placeholder="Auto-calculé">
+                        </div>
+                        <div class="form-group">
+                            <label>Coût total par produit (FCFA)</label>
+                            <input type="number" id="saleCostPerUnit" class="form-input" readonly placeholder="Auto-calculé">
+                        </div>
+                        <div class="form-group">
+                            <label>Bénéfice souhaité (%)</label>
+                            <input type="number" id="saleProfitMargin" class="form-input" placeholder="Ex: 30" min="0" max="100" oninput="calculateSaleTotals()">
+                        </div>
+                        <div class="form-group">
+                            <label>Prix de vente min AVEC bénéfice (FCFA)</label>
+                            <input type="number" id="saleMinPriceWithProfit" class="form-input" readonly placeholder="Auto-calculé">
+                        </div>
+                        <div class="form-group">
+                            <label>Prix de vente min SANS bénéfice (FCFA)</label>
+                            <input type="number" id="saleMinPriceNoProfit" class="form-input" readonly placeholder="Auto-calculé">
+                        </div>
+                        <div class="form-group">
+                            <label>Bénéfice total (FCFA)</label>
+                            <input type="number" id="saleTotalProfit" class="form-input" readonly placeholder="Auto-calculé">
+                        </div>
+                        <div class="form-group">
+                            <label>Bénéfice par produit (FCFA)</label>
+                            <input type="number" id="saleProfitPerUnit" class="form-input" readonly placeholder="Auto-calculé">
+                        </div>
+                        <div class="form-group">
+                            <label>Statut de rentabilité</label>
+                            <input type="text" id="saleProfitability" class="form-input" readonly placeholder="Auto-calculé">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NOTES -->
                 <div class="form-group" style="margin-bottom: 15px;">
-                    <label>Notes</label>
-                    <textarea id="saleNotes" class="form-textarea" placeholder="Détails de la vente..."></textarea>
+                    <label>Notes / Remarques</label>
+                    <textarea id="saleNotes" class="form-textarea" placeholder="Détails supplémentaires..."></textarea>
                 </div>
+
                 <button class="btn-primary" onclick="addSale()">💰 Enregistrer la vente</button>
             </div>
 
@@ -577,6 +817,9 @@
     </div>
 
     <script>
+        // ==========================================
+        // DONNÉES PRINCIPALES
+        // ==========================================
         let data = {
             tasks: [],
             sales: [],
@@ -586,8 +829,11 @@
         };
         let charts = {};
 
+        // ==========================================
+        // GESTION DU STOCKAGE
+        // ==========================================
         function loadData() {
-            const saved = localStorage.getItem('ecommerce_tracker');
+            const saved = localStorage.getItem('ecommerce_tracker_pro');
             if (saved) {
                 data = JSON.parse(saved);
             }
@@ -596,7 +842,7 @@
         }
 
         function saveData() {
-            localStorage.setItem('ecommerce_tracker', JSON.stringify(data));
+            localStorage.setItem('ecommerce_tracker_pro', JSON.stringify(data));
         }
 
         function setDefaultDates() {
@@ -606,6 +852,9 @@
             document.getElementById('entryDateTime').value = now.toISOString().slice(0, 16);
         }
 
+        // ==========================================
+        // NAVIGATION ENTRE ONGLETS
+        // ==========================================
         function switchTab(tabName) {
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
@@ -613,6 +862,9 @@
             document.getElementById(tabName).classList.add('active');
         }
 
+        // ==========================================
+        // GESTION DES TÂCHES (INCHANGÉ)
+        // ==========================================
         function addTask() {
             const title = document.getElementById('taskTitle').value.trim();
             if (!title) return showNotif('⚠️ Entrez un titre');
@@ -732,35 +984,214 @@
             `).join('') : '<p style="color: #A0826D;">✨ Aucune tâche urgente - Excellent travail !</p>';
         }
 
-        function addSale() {
-            const amount = parseFloat(document.getElementById('saleAmount').value);
-            if (!amount || amount <= 0) return showNotif('⚠️ Entrez un montant valide');
+        // ==========================================
+        // CALCULS DE RENTABILITÉ (NOUVELLE SECTION)
+        // ==========================================
+        
+        /**
+         * Affiche/cache le champ prix de livraison selon le type choisi
+         */
+        function toggleDeliveryPrice() {
+            const deliveryType = document.getElementById('saleDeliveryType').value;
+            const deliveryPriceGroup = document.getElementById('deliveryPriceGroup');
+            
+            if (deliveryType === 'payante') {
+                deliveryPriceGroup.style.display = 'block';
+            } else {
+                deliveryPriceGroup.style.display = 'none';
+                document.getElementById('saleDeliveryPrice').value = '';
+            }
+            calculateSaleTotals();
+        }
 
-            data.sales.push({
+        /**
+         * Calcule automatiquement tous les totaux de la vente
+         * Appelé à chaque modification d'un champ
+         */
+        function calculateSaleTotals() {
+            // Récupération des valeurs
+            const quantity = parseFloat(document.getElementById('saleQuantity').value) || 0;
+            const priceUnit = parseFloat(document.getElementById('salePriceUnit').value) || 0;
+            const weightUnit = parseFloat(document.getElementById('saleWeightUnit').value) || 0;
+            const costSupplier = parseFloat(document.getElementById('saleCostSupplier').value) || 0;
+            const freightPriceUnit = parseFloat(document.getElementById('saleFreightPriceUnit').value) || 0;
+            const costTransit = parseFloat(document.getElementById('saleCostTransit').value) || 0;
+            const costTransport = parseFloat(document.getElementById('saleCostTransport').value) || 0;
+            const costPackaging = parseFloat(document.getElementById('saleCostPackaging').value) || 0;
+            const costAdsTotal = parseFloat(document.getElementById('saleCostAdsTotal').value) || 0;
+            const profitMargin = parseFloat(document.getElementById('saleProfitMargin').value) || 0;
+            const deliveryType = document.getElementById('saleDeliveryType').value;
+            const deliveryPrice = deliveryType === 'payante' ? (parseFloat(document.getElementById('saleDeliveryPrice').value) || 0) : 0;
+
+            // CALCULS DE BASE
+            // Prix total de vente
+            const priceTotal = quantity * priceUnit;
+            document.getElementById('salePriceTotal').value = priceTotal.toFixed(0);
+
+            // Poids total
+            const weightTotal = quantity * weightUnit;
+            document.getElementById('saleWeightTotal').value = weightTotal.toFixed(2);
+
+            // Coût du fret total (prix unitaire × quantité)
+            const costFreight = quantity * freightPriceUnit;
+            document.getElementById('saleCostFreight').value = costFreight.toFixed(0);
+
+            // Dépense pub par produit
+            const costAdsPerUnit = quantity > 0 ? costAdsTotal / quantity : 0;
+            document.getElementById('saleCostAdsPerUnit').value = costAdsPerUnit.toFixed(0);
+
+            // CALCUL DES COÛTS TOTAUX
+            // Montant total dépensé (tous les coûts)
+            const totalCost = costSupplier + costFreight + costTransit + costTransport + costPackaging + costAdsTotal;
+            document.getElementById('saleTotalCost').value = totalCost.toFixed(0);
+
+            // Coût par produit
+            const costPerUnit = quantity > 0 ? totalCost / quantity : 0;
+            document.getElementById('saleCostPerUnit').value = costPerUnit.toFixed(0);
+
+            // CALCUL DES PRIX MINIMUMS
+            // Prix de vente minimum SANS bénéfice (juste couvrir les coûts)
+            const minPriceNoProfit = totalCost;
+            document.getElementById('saleMinPriceNoProfit').value = minPriceNoProfit.toFixed(0);
+
+            // Prix de vente minimum AVEC bénéfice souhaité
+            const minPriceWithProfit = profitMargin > 0 ? totalCost * (1 + profitMargin / 100) : totalCost;
+            document.getElementById('saleMinPriceWithProfit').value = minPriceWithProfit.toFixed(0);
+
+            // CALCUL DU BÉNÉFICE RÉEL
+            // Revenu total = Prix de vente + livraison payante (si applicable)
+            const totalRevenue = priceTotal + deliveryPrice;
+            
+            // Bénéfice total = Revenu total - Coûts totaux
+            const totalProfit = totalRevenue - totalCost;
+            document.getElementById('saleTotalProfit').value = totalProfit.toFixed(0);
+
+            // Bénéfice par produit
+            const profitPerUnit = quantity > 0 ? totalProfit / quantity : 0;
+            document.getElementById('saleProfitPerUnit').value = profitPerUnit.toFixed(0);
+
+            // STATUT DE RENTABILITÉ
+            let profitabilityStatus = '';
+            if (totalProfit > 0) {
+                profitabilityStatus = '✅ Rentable';
+                document.getElementById('saleProfitability').style.color = '#2d7a2d';
+            } else if (totalProfit === 0) {
+                profitabilityStatus = '⚖️ Équilibre (pas de bénéfice)';
+                document.getElementById('saleProfitability').style.color = '#8B5A45';
+            } else {
+                profitabilityStatus = '❌ Non rentable (perte)';
+                document.getElementById('saleProfitability').style.color = '#c74040';
+            }
+            document.getElementById('saleProfitability').value = profitabilityStatus;
+        }
+
+        // ==========================================
+        // AJOUT D'UNE VENTE (VERSION RENTABILITÉ)
+        // ==========================================
+        function addSale() {
+            const product = document.getElementById('saleProduct').value.trim();
+            const quantity = parseFloat(document.getElementById('saleQuantity').value);
+            const priceUnit = parseFloat(document.getElementById('salePriceUnit').value);
+
+            if (!product) return showNotif('⚠️ Entrez le nom du produit');
+            if (!quantity || quantity <= 0) return showNotif('⚠️ Entrez une quantité valide');
+            if (!priceUnit || priceUnit <= 0) return showNotif('⚠️ Entrez un prix unitaire valide');
+
+            // Récupération de toutes les données
+            const saleData = {
                 id: Date.now(),
-                amount,
-                product: document.getElementById('saleProduct').value || 'Non spécifié',
+                // Produit
+                product: product,
                 date: document.getElementById('saleDate').value || new Date().toISOString().split('T')[0],
+                quantity: quantity,
+                priceUnit: priceUnit,
+                priceTotal: parseFloat(document.getElementById('salePriceTotal').value) || 0,
+                weightUnit: parseFloat(document.getElementById('saleWeightUnit').value) || 0,
+                weightTotal: parseFloat(document.getElementById('saleWeightTotal').value) || 0,
                 platform: document.getElementById('salePlatform').value,
+                
+                // Coûts
+                costSupplier: parseFloat(document.getElementById('saleCostSupplier').value) || 0,
+                freightType: document.getElementById('saleFreightType').value,
+                freightPriceUnit: parseFloat(document.getElementById('saleFreightPriceUnit').value) || 0,
+                costFreight: parseFloat(document.getElementById('saleCostFreight').value) || 0,
+                costTransit: parseFloat(document.getElementById('saleCostTransit').value) || 0,
+                costTransport: parseFloat(document.getElementById('saleCostTransport').value) || 0,
+                costPackaging: parseFloat(document.getElementById('saleCostPackaging').value) || 0,
+                costAdsTotal: parseFloat(document.getElementById('saleCostAdsTotal').value) || 0,
+                costAdsPerUnit: parseFloat(document.getElementById('saleCostAdsPerUnit').value) || 0,
+                
+                // Livraison
+                deliveryType: document.getElementById('saleDeliveryType').value,
+                deliveryPrice: document.getElementById('saleDeliveryType').value === 'payante' ? 
+                    (parseFloat(document.getElementById('saleDeliveryPrice').value) || 0) : 0,
+                
+                // Totaux et bénéfices
+                totalCost: parseFloat(document.getElementById('saleTotalCost').value) || 0,
+                costPerUnit: parseFloat(document.getElementById('saleCostPerUnit').value) || 0,
+                profitMargin: parseFloat(document.getElementById('saleProfitMargin').value) || 0,
+                minPriceWithProfit: parseFloat(document.getElementById('saleMinPriceWithProfit').value) || 0,
+                minPriceNoProfit: parseFloat(document.getElementById('saleMinPriceNoProfit').value) || 0,
+                totalProfit: parseFloat(document.getElementById('saleTotalProfit').value) || 0,
+                profitPerUnit: parseFloat(document.getElementById('saleProfitPerUnit').value) || 0,
+                profitability: document.getElementById('saleProfitability').value,
+                
+                // Notes
                 notes: document.getElementById('saleNotes').value || '',
                 createdAt: new Date().toISOString()
-            });
+            };
 
+            data.sales.push(saleData);
+
+            // Ajout au journal
+            const profitStatus = saleData.totalProfit > 0 ? 'Rentable ✅' : 
+                                 saleData.totalProfit === 0 ? 'À l\'équilibre ⚖️' : 'Non rentable ❌';
             data.entries.push({
                 id: Date.now(),
-                type: 'victory',
-                content: `💰 Vente réalisée : ${amount.toLocaleString('fr-FR')} FCFA - ${document.getElementById('saleProduct').value || 'Produit'}`,
+                type: saleData.totalProfit > 0 ? 'victory' : 'defeat',
+                content: `💰 Vente : ${saleData.product} (${saleData.quantity} unités) - Bénéfice: ${saleData.totalProfit.toLocaleString('fr-FR')} FCFA - ${profitStatus}`,
                 datetime: new Date().toISOString(),
                 createdAt: new Date().toISOString()
             });
 
-            document.getElementById('saleAmount').value = '';
-            document.getElementById('saleProduct').value = '';
-            document.getElementById('saleNotes').value = '';
+            // Réinitialisation du formulaire
+            resetSaleForm();
             
-            showNotif('💰 Vente enregistrée ! Bravo !');
+            showNotif('💰 Vente enregistrée avec succès !');
             saveData();
             render();
+        }
+
+        /**
+         * Réinitialise tous les champs du formulaire de vente
+         */
+        function resetSaleForm() {
+            document.getElementById('saleProduct').value = '';
+            document.getElementById('saleQuantity').value = '';
+            document.getElementById('salePriceUnit').value = '';
+            document.getElementById('salePriceTotal').value = '';
+            document.getElementById('saleWeightUnit').value = '';
+            document.getElementById('saleWeightTotal').value = '';
+            document.getElementById('saleCostSupplier').value = '';
+            document.getElementById('saleFreightPriceUnit').value = '';
+            document.getElementById('saleCostFreight').value = '';
+            document.getElementById('saleCostTransit').value = '';
+            document.getElementById('saleCostTransport').value = '';
+            document.getElementById('saleCostPackaging').value = '';
+            document.getElementById('saleCostAdsTotal').value = '';
+            document.getElementById('saleCostAdsPerUnit').value = '';
+            document.getElementById('saleDeliveryPrice').value = '';
+            document.getElementById('saleTotalCost').value = '';
+            document.getElementById('saleCostPerUnit').value = '';
+            document.getElementById('saleProfitMargin').value = '';
+            document.getElementById('saleMinPriceWithProfit').value = '';
+            document.getElementById('saleMinPriceNoProfit').value = '';
+            document.getElementById('saleTotalProfit').value = '';
+            document.getElementById('saleProfitPerUnit').value = '';
+            document.getElementById('saleProfitability').value = '';
+            document.getElementById('saleNotes').value = '';
+            document.getElementById('saleDeliveryType').value = 'gratuite';
+            toggleDeliveryPrice();
         }
 
         function deleteSale(id) {
@@ -770,27 +1201,70 @@
             render();
         }
 
+        /**
+         * Affiche la liste des ventes avec résumé détaillé
+         */
         function renderSales() {
             const sortedSales = [...data.sales].sort((a, b) => new Date(b.date) - new Date(a.date));
             
-            document.getElementById('salesList').innerHTML = sortedSales.length ? sortedSales.map(s => `
-                <div class="task-item" style="margin-bottom: 15px;">
+            document.getElementById('salesList').innerHTML = sortedSales.length ? sortedSales.map(s => {
+                const isProfitable = s.totalProfit > 0;
+                const profitClass = isProfitable ? 'profitable' : (s.totalProfit === 0 ? '' : 'unprofitable');
+                const badgeClass = isProfitable ? 'badge-profitable' : 'badge-unprofitable';
+                const totalRevenue = s.priceTotal + (s.deliveryPrice || 0);
+                
+                return `
+                <div class="task-item ${profitClass}" style="margin-bottom: 20px;">
                     <div class="task-header">
-                        <div class="task-title">${s.amount.toLocaleString('fr-FR')} FCFA</div>
-                        <span class="task-badge badge-vente">${s.product}</span>
+                        <div class="task-title">${s.product} (${s.quantity} unités)</div>
+                        <span class="task-badge ${badgeClass}">${s.profitability}</span>
                     </div>
                     <div class="task-meta">
                         <span>📅 ${new Date(s.date).toLocaleDateString('fr-FR')}</span>
                         <span>📱 ${s.platform}</span>
+                        <span>⚖️ ${s.weightTotal.toFixed(2)} kg total</span>
                     </div>
-                    ${s.notes ? `<p style="color: #8B5A45; margin: 10px 0; font-style: italic;">${s.notes}</p>` : ''}
+                    
+                    <!-- Résumé détaillé -->
+                    <div class="sale-summary">
+                        <div class="sale-summary-row">
+                            <span class="sale-summary-label">💵 Prix de vente total:</span>
+                            <span class="sale-summary-value">${s.priceTotal.toLocaleString('fr-FR')} FCFA</span>
+                        </div>
+                        ${s.deliveryPrice > 0 ? `
+                        <div class="sale-summary-row">
+                            <span class="sale-summary-label">🚚 Livraison:</span>
+                            <span class="sale-summary-value">${s.deliveryPrice.toLocaleString('fr-FR')} FCFA</span>
+                        </div>
+                        ` : ''}
+                        <div class="sale-summary-row">
+                            <span class="sale-summary-label">📦 Revenu total:</span>
+                            <span class="sale-summary-value">${totalRevenue.toLocaleString('fr-FR')} FCFA</span>
+                        </div>
+                        <div class="sale-summary-row">
+                            <span class="sale-summary-label">💸 Coûts totaux:</span>
+                            <span class="sale-summary-value">${s.totalCost.toLocaleString('fr-FR')} FCFA</span>
+                        </div>
+                        <div class="sale-summary-row">
+                            <span class="sale-summary-label">💰 Bénéfice:</span>
+                            <span class="sale-summary-value ${s.totalProfit > 0 ? 'positive' : 'negative'}">
+                                ${s.totalProfit.toLocaleString('fr-FR')} FCFA
+                            </span>
+                        </div>
+                    </div>
+                    
+                    ${s.notes ? `<p style="color: #8B5A45; margin: 10px 0; font-style: italic;">📝 ${s.notes}</p>` : ''}
+                    
                     <div class="task-actions">
                         <button class="btn-small btn-delete" onclick="deleteSale(${s.id})">🗑️ Supprimer</button>
                     </div>
                 </div>
-            `).join('') : '<div class="empty-state">📭 Aucune vente enregistrée</div>';
+            `}).join('') : '<div class="empty-state">📭 Aucune vente enregistrée</div>';
         }
 
+        // ==========================================
+        // JOURNAL DE BORD (INCHANGÉ)
+        // ==========================================
         function addEntry() {
             const content = document.getElementById('entryContent').value.trim();
             if (!content) return showNotif('⚠️ Entrez une description');
@@ -839,17 +1313,36 @@
             `).join('') : '<div class="empty-state">📭 Aucune entrée dans le journal</div>';
         }
 
+        // ==========================================
+        // STATISTIQUES ET GRAPHIQUES
+        // ==========================================
         function updateStats() {
-            const totalRevenu = data.sales.reduce((sum, s) => sum + s.amount, 0);
+            // Calcul des totaux
+            const totalRevenu = data.sales.reduce((sum, s) => sum + s.priceTotal + (s.deliveryPrice || 0), 0);
+            const totalDepenses = data.sales.reduce((sum, s) => sum + s.totalCost, 0);
+            const totalBenefice = totalRevenu - totalDepenses;
+            
             const progress = Math.min((totalRevenu / data.objectif) * 100, 100);
             const reste = Math.max(data.objectif - totalRevenu, 0);
             const completedTasks = data.tasks.filter(t => t.completed).length;
             const victories = data.entries.filter(e => e.type === 'victory').length;
 
+            // Mise à jour des cartes de stats
             document.getElementById('revenuTotal').textContent = totalRevenu.toLocaleString('fr-FR') + ' FCFA';
             document.getElementById('objectifProgress').textContent = progress.toFixed(1) + '%';
             document.getElementById('tachesTerminees').textContent = completedTasks;
             document.getElementById('victoires').textContent = victories;
+            document.getElementById('depensesTotal').textContent = totalDepenses.toLocaleString('fr-FR') + ' FCFA';
+            document.getElementById('beneficeTotal').textContent = totalBenefice.toLocaleString('fr-FR') + ' FCFA';
+            
+            // Coloration de la carte de bénéfice
+            const beneficeCard = document.getElementById('beneficeCard');
+            beneficeCard.classList.remove('profitable', 'unprofitable');
+            if (totalBenefice > 0) {
+                beneficeCard.classList.add('profitable');
+            } else if (totalBenefice < 0) {
+                beneficeCard.classList.add('unprofitable');
+            }
             
             document.getElementById('mainProgress').style.width = progress + '%';
             document.getElementById('mainProgress').textContent = progress.toFixed(1) + '%';
@@ -872,7 +1365,7 @@
 
             const revenusData = last30Days.map(day => {
                 const salesThisDay = data.sales.filter(s => s.date === day);
-                return salesThisDay.reduce((sum, s) => sum + s.amount, 0);
+                return salesThisDay.reduce((sum, s) => sum + s.priceTotal + (s.deliveryPrice || 0), 0);
             });
 
             if (charts.revenus) charts.revenus.destroy();
@@ -924,7 +1417,7 @@
 
             const platforms = [...new Set(data.sales.map(s => s.platform))];
             const platformData = platforms.map(p => 
-                data.sales.filter(s => s.platform === p).reduce((sum, s) => sum + s.amount, 0)
+                data.sales.filter(s => s.platform === p).reduce((sum, s) => sum + s.priceTotal + (s.deliveryPrice || 0), 0)
             );
 
             if (charts.platform) charts.platform.destroy();
@@ -972,6 +1465,9 @@
             });
         }
 
+        // ==========================================
+        // RENDU GLOBAL
+        // ==========================================
         function render() {
             renderTasks();
             renderSales();
@@ -988,6 +1484,9 @@
             setTimeout(() => notif.remove(), 3000);
         }
 
+        // ==========================================
+        // INITIALISATION
+        // ==========================================
         loadData();
     </script>
 </body>
